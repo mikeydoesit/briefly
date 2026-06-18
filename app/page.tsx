@@ -1,58 +1,73 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
-import Link from "next/link";
-import { Suspense } from "react";
+"use client";
+
+import { createClient } from "@/lib/supabase/client";
+import { useState } from "react";
+
+
 
 export default function Home() {
-  return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
-            </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
-          </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
-          <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
-          </main>
-        </div>
 
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
-          </p>
-          <ThemeSwitcher />
-        </footer>
+  const [firstname, setFirstname] = useState('');
+  const [lastname, setLastname] = useState('');
+  const [email, setEmail] = useState('');
+  const [desc, setDesc] = useState('');
+
+  async function sendcase(e: React.SubmitEvent) {
+    e.preventDefault();
+
+    const supabase = createClient();
+
+    const { error } = await supabase
+    .from('Cases')
+    .insert({ first_name: firstname,
+              last_name: lastname,
+              email: email,
+              desc: desc,
+              status_text: "Pending"
+     });
+
+    if (error) {
+      console.log(error);
+    }
+  }
+
+  return (
+    <div className="flex flex-row font-sans h-screen w-full">
+      <div className="w-1/2 h-full">
+      <div className="flex h-full items-center justify-center">
+        <form className="form" onSubmit={sendcase}>
+            <p className="title">Briefly </p>
+            <p className="message">Signup now and get full access to our app. </p>
+                <div className="flex">
+                <label>
+                    <input required placeholder="" type="text" className="input" onChange={(e) => {setFirstname(e.target.value)}}/>
+                    <span>Firstname</span>
+                </label>
+
+                <label>
+                    <input required placeholder="" type="text" className="input" onChange={(e) => {setLastname(e.target.value)}}/>
+                    <span>Lastname</span>
+                </label>
+            </div>  
+                    
+            <label>
+                <input required placeholder="" type="email" className="input" onChange={(e) => {setEmail(e.target.value)}}/>
+                <span>Email</span>
+            </label> 
+                
+            <label>
+                <textarea required placeholder="" className="input" onChange={(e) => {setDesc(e.target.value)}}/>
+                <span>Description</span>
+            </label>
+            <button className="submit">Submit</button>
+        </form>
       </div>
-    </main>
+      </div>
+      <div className="w-1/2 h-full overflow-hidden rounded-bl-[12rem]">
+        <div className="w-full h-full bg-[url(/images/briefly_bg.jpg)] bg-cover bg-center infinite-zoom rounded-bl-[12rem]">
+          
+        </div>
+      </div>
+    </div>
   );
 }
